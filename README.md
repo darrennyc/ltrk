@@ -97,14 +97,10 @@ User passes captcha
         └── prepareDownload()
               ├── on success:
               │     └── prepare-download-success
-              │           ├── triggers: sendPostback()
-              │           │     ├── postback-success
-              │           │     └── postback-error
-              │           ├── triggers: sendFbPixel('Lead')
-              │           │     ├── pixel-success
-              │           │     └── pixel-error
-              │           └── captcha-closed
-              │                 └── finalize() → redirect
+              │           ├── await sendPostback() → postback-success / postback-error
+              │           ├── await sendFbPixel('Lead') → pixel-success / pixel-error
+              │           └── (after both complete)
+              │                 └── captcha-closed → finalize() → redirect
               └── on failure:
                     ├── prepare-download-error
                     └── check-error
@@ -131,7 +127,7 @@ User passes captcha
 | Event | Triggers |
 |---|---|
 | `action-init-success` | `sendFbPixel('PageView')` |
-| `prepare-download-success` | `sendPostback()` + `sendFbPixel('Lead')` |
+| `prepare-download-success` | `await sendPostback()` + `await sendFbPixel('Lead')` → then redirect |
 
 ### Usage
 

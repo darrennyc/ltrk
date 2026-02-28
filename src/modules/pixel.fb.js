@@ -1,6 +1,6 @@
 import { emit } from '../core/events.js';
 
-export function sendFbPixel(eventName, params = {}) {
+export async function sendFbPixel(eventName, params = {}) {
     try {
         const urlParams = new URLSearchParams(window.location.search);
         const pixelId = urlParams.get('pixel')

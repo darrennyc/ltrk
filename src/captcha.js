@@ -23,24 +23,26 @@ export function createCaptcha(CaptchaUIClass) {
         sendFbPixel('PageView');
     });
 
-    // Fire postback & Lead pixel on prepare-download-success
-    subscribe('prepare-download-success', () => {
-        sendPostback();
-        sendFbPixel('Lead');
-    });
-
-    function onVerified() {
+    async function onVerified() {
         emit('check-success', {});
-        return prepareDownload().then(result => {
+        try {
+            var result = await prepareDownload();
             emit('prepare-download-success', result);
+
+            // Wait for postback & pixel before redirect
+            await Promise.allSettled([
+                sendPostback(),
+                sendFbPixel('Lead')
+            ]);
+
             emit('captcha-closed', {});
             finalize(result);
-        }).catch(e => {
+        } catch (e) {
             emit('prepare-download-error', { error: e.message });
             emit('check-error', { error: e.message });
             captchaUI.reset();
             throw e;
-        });
+        }
     }
 
     function openCaptcha() {

@@ -182,9 +182,10 @@ User passes captcha
         └── prepareDownload()
               ├── success:
               │     └── prepare-download-success
-              │           ├── sendPostback() → postback-success / postback-error
-              │           ├── sendFbPixel('Lead') → pixel-success / pixel-error
-              │           └── captcha-closed → finalize() → redirect
+              │           ├── await sendPostback() → postback-success / postback-error
+              │           ├── await sendFbPixel('Lead') → pixel-success / pixel-error
+              │           └── (after both complete)
+              │                 └── captcha-closed → finalize() → redirect
               └── failure:
                     ├── prepare-download-error
                     └── check-error → UI resets</code></pre>
@@ -193,7 +194,8 @@ User passes captcha
 <pre><code>npm install
 npm run build          # all types
 npm run build:cloud    # cloud only
-npm run build:math     # math only</code></pre>
+npm run build:math     # math only
+npm run build:puzzle   # puzzle only</code></pre>
 
 	</div>
 
