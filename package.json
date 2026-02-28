@@ -1,0 +1,17 @@
+{
+  "name": "load-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "build:cloud": "node build.js cloud",
+    "build:math": "node build.js math",
+    "build:puzzle": "node build.js puzzle",
+    "build:all": "node build.js all"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^4.1.1",
+    "rollup": "^4.9.0",
+    "terser": "^5.46.0"
+  }
+}

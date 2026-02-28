@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Load Tracker — Example</title>
+	<style>
+		*, *::before, *::after { box-sizing: border-box; }
+		body {
+			font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			background: #f7f8fa;
+			color: #1a1a1a;
+			margin: 0;
+			padding: 40px 20px;
+			line-height: 1.6;
+		}
+		.container { max-width: 720px; margin: 0 auto; }
+		h1 { font-size: 28px; font-weight: 700; margin: 0 0 8px; }
+		h1 span { color: #888; font-weight: 400; font-size: 16px; }
+		.desc { color: #666; font-size: 15px; margin: 0 0 32px; }
+		h2 { font-size: 18px; font-weight: 600; margin: 24px 0 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 8px; }
+		h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+		pre {
+			background: #1a1a1a;
+			color: #e0e0e0;
+			padding: 16px;
+			border-radius: 8px;
+			overflow-x: auto;
+			font-size: 13px;
+			line-height: 1.5;
+			margin: 0 0 16px;
+		}
+		code { font-family: "SF Mono", "Fira Code", monospace; }
+		p code {
+			background: #eee;
+			padding: 2px 6px;
+			border-radius: 4px;
+			font-size: 13px;
+		}
+		table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 14px; }
+		th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #e5e5e5; }
+		th { font-weight: 600; background: #f0f0f0; }
+		.demo-section {
+			background: #fff;
+			border: 1px solid #e0e0e0;
+			border-radius: 12px;
+			padding: 32px;
+			text-align: center;
+			margin: 0 0 32px;
+		}
+		.demo-section p { color: #666; font-size: 14px; margin: 0 0 16px; }
+		.demo-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 12px 32px;
+			font-size: 16px;
+			font-weight: 600;
+			color: #fff;
+			background: #007bff;
+			border: none;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: opacity .2s;
+		}
+		.demo-btn:hover { opacity: .85; }
+		.demo-btn svg { width: 18px; height: 18px; fill: currentColor; }
+		.badge {
+			display: inline-block;
+			padding: 2px 8px;
+			font-size: 11px;
+			font-weight: 600;
+			border-radius: 4px;
+			margin-left: 6px;
+		}
+		.badge-cloud { background: #fff3e0; color: #e65100; }
+		.badge-math { background: #e3f2fd; color: #1565c0; }
+		.event-log {
+			background: #1a1a1a;
+			color: #aaa;
+			padding: 12px 16px;
+			border-radius: 8px;
+			font-family: "SF Mono", "Fira Code", monospace;
+			font-size: 12px;
+			height: 180px;
+			overflow-y: auto;
+			margin: 0 0 32px;
+			white-space: pre;
+		}
+		.event-log .ev-time { color: #666; }
+		.event-log .ev-name { color: #4fc3f7; }
+		.event-log .ev-data { color: #81c784; }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Load Tracker <span>v1.0.0</span></h1>
+		<p class="desc">Configurable captcha-protected download tracking with FB pixel, postback delivery, and event system.</p>
+
+		<h2>Live Demo</h2>
+		<div class="demo-section">
+			<p>Click the button below to trigger the captcha. Open DevTools console to see events.</p>
+			<button class="demo-btn captcha-trigger">
+				<svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+				Download File
+			</button>
+		</div>
+
+		<h3>Event Log</h3>
+		<div class="event-log" id="event-log"></div>
+
+		<h2>Setup</h2>
+<pre><code>&lt;script src="cloud-captcha.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // Subscribe to events (before or after init)
+  Captcha.subscribe('check-success', function () {
+    console.log('User verified');
+  });
+
+  // Initialize
+  Captcha.init({
+    proxyEndpoint:  'https://example.com/api/otp-proxy.php',
+    verifyEndpoint: 'https://example.com/api/verify.php',
+    defaultFile:    'Viewer',
+    postbackToken:  'your-token',
+    actionSelector: '.captcha-trigger',
+    subId:          '{subid}',
+    color:          '#007bff',
+    theme:          'system'
+  });
+&lt;/script&gt;</code></pre>
+
+		<h2>Config</h2>
+		<table>
+			<tr><th>Option</th><th>Default</th><th>Description</th></tr>
+			<tr><td><code>proxyEndpoint</code></td><td><code>''</code></td><td>URL to fetch OTP signing key</td></tr>
+			<tr><td><code>verifyEndpoint</code></td><td><code>''</code></td><td>Redirect URL after verification</td></tr>
+			<tr><td><code>defaultFile</code></td><td><code>'Viewer'</code></td><td>Default file name</td></tr>
+			<tr><td><code>postbackToken</code></td><td><code>''</code></td><td>Postback URL path token</td></tr>
+			<tr><td><code>actionSelector</code></td><td><code>'button'</code></td><td>CSS selector for trigger elements</td></tr>
+			<tr><td><code>subId</code></td><td><code>'{subid}'</code></td><td>Sub ID (auto-resolved from URL/cookies)</td></tr>
+			<tr><td><code>color</code></td><td><code>'#007bff'</code></td><td>Accent color</td></tr>
+			<tr><td><code>theme</code></td><td><code>'system'</code></td><td><code>'dark'</code>, <code>'light'</code>, or <code>'system'</code></td></tr>
+		</table>
+
+		<h2>Captcha Types</h2>
+		<h3>Cloud <span class="badge badge-cloud">cloud-captcha.js</span></h3>
+		<p>Cloudflare Turnstile-style checkbox. Spinner animation, then success state before download.</p>
+
+		<h3>Math <span class="badge badge-math">math-captcha.js</span></h3>
+		<p>Random math challenge (e.g. <code>7 + 3 = ?</code>). User solves and clicks "Verify & Download".</p>
+
+		<h3>Puzzle <span class="badge" style="background:#e8f5e9;color:#2e7d32">puzzle-captcha.js</span></h3>
+		<p>Slider puzzle with procedurally generated image. Drag the jigsaw piece to match the cutout. Regenerates on failure.</p>
+
+		<h2>Events</h2>
+		<table>
+			<tr><th>Event</th><th>When</th><th>Data</th></tr>
+			<tr><td><code>action-init-success</code></td><td>Button listeners attached</td><td><code>{ selector, count }</code></td></tr>
+			<tr><td><code>captcha-opened</code></td><td>Modal shown</td><td><code>{}</code></td></tr>
+			<tr><td><code>captcha-closed</code></td><td>Modal closed after success</td><td><code>{}</code></td></tr>
+			<tr><td><code>check-success</code></td><td>User passed captcha</td><td><code>{}</code></td></tr>
+			<tr><td><code>check-error</code></td><td>Download prep failed</td><td><code>{ error }</code></td></tr>
+			<tr><td><code>prepare-download-success</code></td><td>OTP + token ready</td><td><code>{ otp, token }</code></td></tr>
+			<tr><td><code>prepare-download-error</code></td><td>OTP fetch failed</td><td><code>{ error }</code></td></tr>
+			<tr><td><code>postback-success</code></td><td>Postback sent</td><td><code>{}</code></td></tr>
+			<tr><td><code>postback-error</code></td><td>Postback failed</td><td><code>{ error }</code></td></tr>
+			<tr><td><code>pixel-success</code></td><td>FB pixel fired</td><td><code>{ eventName, params }</code></td></tr>
+			<tr><td><code>pixel-error</code></td><td>FB pixel failed</td><td><code>{ error }</code></td></tr>
+		</table>
+
+		<h3>Event Flow</h3>
+<pre><code>Captcha.init()
+  └── action-init-success
+        └── sendFbPixel('PageView')
+
+User clicks button
+  └── captcha-opened
+
+User passes captcha
+  └── check-success
+        └── prepareDownload()
+              ├── success:
+              │     └── prepare-download-success
+              │           ├── sendPostback() → postback-success / postback-error
+              │           ├── sendFbPixel('Lead') → pixel-success / pixel-error
+              │           └── captcha-closed → finalize() → redirect
+              └── failure:
+                    ├── prepare-download-error
+                    └── check-error → UI resets</code></pre>
+
+		<h2>Build</h2>
+<pre><code>npm install
+npm run build          # all types
+npm run build:cloud    # cloud only
+npm run build:math     # math only</code></pre>
+
+	</div>
+
+	<!-- Load captcha script -->
+	<script src="./dist/puzzle-captcha.js"></script>
+	<script>
+		// Event log UI
+		var logEl = document.getElementById('event-log');
+		function logEvent(name, data) {
+			var time = new Date().toLocaleTimeString('en-US', { hour12: false });
+			var line = document.createElement('div');
+			var dataStr = data && Object.keys(data).length ? ' ' + JSON.stringify(data) : '';
+			line.innerHTML = '<span class="ev-time">' + time + '</span> <span class="ev-name">' + name + '</span>' + (dataStr ? '<span class="ev-data">' + dataStr + '</span>' : '');
+			logEl.appendChild(line);
+			logEl.scrollTop = logEl.scrollHeight;
+		}
+
+		// Subscribe to all events
+		var events = [
+			'action-init-success',
+			'captcha-opened',
+			'captcha-closed',
+			'check-success',
+			'check-error',
+			'prepare-download-success',
+			'prepare-download-error',
+			'postback-success',
+			'postback-error',
+			'pixel-success',
+			'pixel-error'
+		];
+		events.forEach(function (ev) {
+			Captcha.subscribe(ev, function (data) {
+				console.log('[Captcha] ' + ev, data || '');
+				logEvent(ev, data);
+			});
+		});
+
+		// Initialize
+		Captcha.init({
+			proxyEndpoint: 'https://test.com/api/otp-proxy.php',
+			verifyEndpoint: 'https://test.com/api/verify.php',
+			defaultFile: 'Viewer',
+			postbackToken: '3j4jk34kl34',
+			actionSelector: '.captcha-trigger',
+			subId: '{subid}',
+			color: '#007bff',
+			theme: 'system'
+		});
+	</script>
+</body>
+</html>
